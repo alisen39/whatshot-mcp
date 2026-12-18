@@ -14,6 +14,9 @@ from pydantic import BaseModel, SecretStr, ValidationError
 from whatshot_mcp import __version__
 from whatshot_mcp.contracts.v1 import (
     BOARD_KEY_VERSION,
+    AiMilestoneDetailData,
+    AiTimelinePageData,
+    AiTimelineQuery,
     BackendCapabilities,
     BatchCurrentData,
     BatchCurrentRequest,
@@ -23,15 +26,30 @@ from whatshot_mcp.contracts.v1 import (
     CoverageQuery,
     CurrentData,
     CurrentRequest,
+    EntityFollowRequest,
+    EntityUnfollowData,
     ErrorEnvelope,
     HistoryPageData,
     HistoryQuery,
     HistorySearchQuery,
+    HotEventDetailData,
+    HotEventDetailQuery,
+    HotEventsBoardData,
+    HotEventsQuery,
     NavigationData,
     NavigationQuery,
     SourceDetail,
     SourceListData,
     SourceListQuery,
+    SubscriptionCreateRequest,
+    SubscriptionDeleteData,
+    SubscriptionInboxData,
+    SubscriptionInboxQuery,
+    SubscriptionPreviewData,
+    SubscriptionPreviewRequest,
+    SubscriptionRuleItem,
+    SubscriptionsOverviewData,
+    SubscriptionUpdateRequest,
     SuccessEnvelope,
     TrendData,
     TrendQuery,
@@ -113,6 +131,7 @@ class BackendClient:
                 "capabilities",
                 BackendCapabilities,
                 tool_name="whatshot_get_capabilities",
+                extra_headers={"X-Whatshot-Capabilities-Version": "1.1"},
             )
             self._cached_capabilities = capabilities
             self._capabilities_expires_at = now + self._capabilities_ttl
@@ -232,6 +251,146 @@ class BackendClient:
             params=query.model_dump(mode="json", exclude_none=True),
         )
 
+    async def get_hot_events(self, query: HotEventsQuery) -> HotEventsBoardData:
+        await self.require_capability("hotEvents")
+        return await self._request(
+            "GET",
+            "hot-events",
+            HotEventsBoardData,
+            tool_name="whatshot_get_hot_events",
+            params=query.model_dump(mode="json", exclude_none=True),
+        )
+
+    async def get_event_detail(
+        self, query: HotEventDetailQuery
+    ) -> HotEventDetailData:
+        await self.require_capability("hotEvents")
+        return await self._request(
+            "GET",
+            f"hot-events/{quote(query.event_id, safe='')}",
+            HotEventDetailData,
+            tool_name="whatshot_get_event_detail",
+            params=query.model_dump(
+                mode="json", exclude={"event_id"}, exclude_none=True
+            ),
+        )
+
+    async def list_ai_timeline(self, query: AiTimelineQuery) -> AiTimelinePageData:
+        await self.require_capability("aiTimeline")
+        return await self._request(
+            "GET",
+            "milestones",
+            AiTimelinePageData,
+            tool_name="whatshot_list_ai_timeline",
+            params=query.model_dump(mode="json", exclude_none=True),
+        )
+
+    async def get_ai_milestone_detail(
+        self, milestone_id: str
+    ) -> AiMilestoneDetailData:
+        await self.require_capability("aiTimeline")
+        return await self._request(
+            "GET",
+            f"milestones/{quote(milestone_id, safe='')}",
+            AiMilestoneDetailData,
+            tool_name="whatshot_get_ai_milestone_detail",
+        )
+
+    async def list_subscriptions(self) -> SubscriptionsOverviewData:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "GET",
+            "me/subscriptions",
+            SubscriptionsOverviewData,
+            tool_name="whatshot_list_subscriptions",
+        )
+
+    async def get_subscription_inbox(
+        self, query: SubscriptionInboxQuery
+    ) -> SubscriptionInboxData:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "GET",
+            "me/subscriptions/inbox",
+            SubscriptionInboxData,
+            tool_name="whatshot_get_subscription_inbox",
+            params=query.model_dump(mode="json", exclude_none=True),
+        )
+
+    async def preview_subscription(
+        self, request: SubscriptionPreviewRequest
+    ) -> SubscriptionPreviewData:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "POST",
+            "me/subscriptions/preview",
+            SubscriptionPreviewData,
+            tool_name="whatshot_preview_subscription",
+            json_body=request.model_dump(mode="json"),
+        )
+
+    async def create_subscription(
+        self, request: SubscriptionCreateRequest
+    ) -> SubscriptionRuleItem:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "POST",
+            "me/subscriptions",
+            SubscriptionRuleItem,
+            tool_name="whatshot_create_subscription",
+            json_body=request.model_dump(mode="json"),
+        )
+
+    async def update_subscription(
+        self, subscription_id: int, request: SubscriptionUpdateRequest
+    ) -> SubscriptionRuleItem:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "PATCH",
+            f"me/subscriptions/{subscription_id}",
+            SubscriptionRuleItem,
+            tool_name="whatshot_update_subscription",
+            json_body=request.model_dump(mode="json", exclude_none=True),
+        )
+
+    async def delete_subscription(
+        self, subscription_id: int
+    ) -> SubscriptionDeleteData:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "DELETE",
+            f"me/subscriptions/{subscription_id}",
+            SubscriptionDeleteData,
+            tool_name="whatshot_delete_subscription",
+        )
+
+    async def follow_entity(
+        self, request: EntityFollowRequest
+    ) -> SubscriptionRuleItem:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "POST",
+            "me/subscriptions/follows",
+            SubscriptionRuleItem,
+            tool_name="whatshot_follow_entity",
+            json_body=request.model_dump(mode="json"),
+        )
+
+    async def unfollow_entity(
+        self, request: EntityFollowRequest
+    ) -> EntityUnfollowData:
+        await self.require_capability("subscriptions")
+        return await self._request(
+            "DELETE",
+            (
+                f"me/subscriptions/follows/"
+                f"{quote(request.entity_type, safe='')}/"
+                f"{quote(request.entity_id, safe='')}"
+            ),
+            EntityUnfollowData,
+            tool_name="whatshot_unfollow_entity",
+        )
+
     async def require_capability(self, capability: str) -> None:
         capabilities = await self.get_capabilities()
         attribute = _CAPABILITY_FIELDS.get(capability)
@@ -247,12 +406,15 @@ class BackendClient:
         tool_name: str,
         params: dict[str, Any] | None = None,
         json_body: dict[str, Any] | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> ModelT:
         headers = {
             "Accept": "application/json",
             "User-Agent": f"whatshot-mcp/{__version__}",
             "X-Whatshot-Tool-Name": tool_name,
         }
+        if extra_headers:
+            headers.update(extra_headers)
         api_key = self._api_key_provider() if self._api_key_provider else self._api_key
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
@@ -316,4 +478,7 @@ _CAPABILITY_FIELDS = {
     "trendSeries": "trend_series",
     "coverage": "coverage",
     "navigation": "navigation",
+    "hotEvents": "hot_events",
+    "aiTimeline": "ai_timeline",
+    "subscriptions": "subscriptions",
 }

@@ -1,0 +1,401 @@
+{
+  "$defs": {
+    "HotEventDetailData": {
+      "additionalProperties": false,
+      "properties": {
+        "aiRank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Airank"
+        },
+        "aiScore": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aiscore"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "claims": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "contentChangedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contentchangedat"
+        },
+        "eventId": {
+          "title": "Eventid",
+          "type": "string"
+        },
+        "firstSeenAt": {
+          "format": "date-time",
+          "title": "Firstseenat",
+          "type": "string"
+        },
+        "generalRank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generalrank"
+        },
+        "isAi": {
+          "title": "Isai",
+          "type": "boolean"
+        },
+        "lastSeenAt": {
+          "format": "date-time",
+          "title": "Lastseenat",
+          "type": "string"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/HotEventMemberRef"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "news": {
+          "items": {
+            "$ref": "#/$defs/HotEventNewsRef"
+          },
+          "title": "News",
+          "type": "array"
+        },
+        "newsOutlets": {
+          "default": 0,
+          "title": "Newsoutlets",
+          "type": "integer"
+        },
+        "requestedId": {
+          "title": "Requestedid",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "series": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/HotEventSeriesPoint"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Series"
+        },
+        "sourceCount": {
+          "default": 0,
+          "title": "Sourcecount",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId",
+        "requestedId",
+        "title",
+        "isAi",
+        "firstSeenAt",
+        "lastSeenAt"
+      ],
+      "title": "HotEventDetailData",
+      "type": "object"
+    },
+    "HotEventMemberRef": {
+      "additionalProperties": false,
+      "properties": {
+        "firstSeenAt": {
+          "format": "date-time",
+          "title": "Firstseenat",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "lastSeenAt": {
+          "format": "date-time",
+          "title": "Lastseenat",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "firstSeenAt",
+        "lastSeenAt"
+      ],
+      "title": "HotEventMemberRef",
+      "type": "object"
+    },
+    "HotEventNewsRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publishedat"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "HotEventNewsRef",
+      "type": "object"
+    },
+    "HotEventSeriesPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "aiRank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Airank"
+        },
+        "aiScore": {
+          "title": "Aiscore",
+          "type": "number"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "generalRank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generalrank"
+        },
+        "observed": {
+          "title": "Observed",
+          "type": "boolean"
+        },
+        "runId": {
+          "title": "Runid",
+          "type": "integer"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "sourceCount": {
+          "title": "Sourcecount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "runId",
+        "at",
+        "score",
+        "aiScore",
+        "observed",
+        "sourceCount"
+      ],
+      "title": "HotEventSeriesPoint",
+      "type": "object"
+    },
+    "ResponseMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Contractversion",
+          "type": "string"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generatedat"
+        },
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Requestid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "title": "ResponseMeta",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/HotEventDetailData"
+    },
+    "meta": {
+      "$ref": "#/$defs/ResponseMeta"
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "title": "SuccessEnvelope[HotEventDetailData]",
+  "type": "object"
+}

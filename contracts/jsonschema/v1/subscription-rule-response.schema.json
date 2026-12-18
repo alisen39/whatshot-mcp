@@ -1,0 +1,207 @@
+{
+  "$defs": {
+    "ResponseMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Contractversion",
+          "type": "string"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generatedat"
+        },
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Requestid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "title": "ResponseMeta",
+      "type": "object"
+    },
+    "SubscriptionRuleItem": {
+      "additionalProperties": false,
+      "properties": {
+        "channelIds": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Channelids",
+          "type": "array"
+        },
+        "createdAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Createdat"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "entityId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entityid"
+        },
+        "entityType": {
+          "anyOf": [
+            {
+              "enum": [
+                "event",
+                "milestone"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entitytype"
+        },
+        "excludeTerms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excludeterms",
+          "type": "array"
+        },
+        "hitCount7d": {
+          "default": 0,
+          "title": "Hitcount7D",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "importanceThreshold": {
+          "enum": [
+            "major",
+            "important",
+            "digest"
+          ],
+          "title": "Importancethreshold",
+          "type": "string"
+        },
+        "includeTerms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Includeterms",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "preset",
+            "keyword",
+            "entity"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "noiseCount7d": {
+          "default": 0,
+          "title": "Noisecount7D",
+          "type": "integer"
+        },
+        "presetKey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Presetkey"
+        },
+        "promptText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompttext"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updatedat"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "importanceThreshold",
+        "enabled"
+      ],
+      "title": "SubscriptionRuleItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/SubscriptionRuleItem"
+    },
+    "meta": {
+      "$ref": "#/$defs/ResponseMeta"
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "title": "SuccessEnvelope[SubscriptionRuleItem]",
+  "type": "object"
+}

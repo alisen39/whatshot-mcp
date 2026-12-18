@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections.abc import AsyncIterator, Callable, Coroutine
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import date, datetime
 from functools import wraps
 from typing import Annotated, Any, Literal
 
@@ -15,7 +15,7 @@ from mcp.server.context import CallNext, HandlerResult
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp_types import ToolAnnotations
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import AwareDatetime, BaseModel, Field, ValidationError
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -31,6 +31,9 @@ from whatshot_mcp.analysis import (
 from whatshot_mcp.auth import BearerPassthroughAuthMiddleware
 from whatshot_mcp.backend import BackendClient
 from whatshot_mcp.contracts.v1 import (
+    AiMilestoneDetailData,
+    AiTimelinePageData,
+    AiTimelineQuery,
     BackendCapabilities,
     BatchCurrentData,
     BatchCurrentRequest,
@@ -41,12 +44,20 @@ from whatshot_mcp.contracts.v1 import (
     CoverageQuery,
     CurrentData,
     CurrentRequest,
+    EntityFollowRequest,
+    EntityType,
+    EntityUnfollowData,
     Freshness,
     HistoryPageData,
     HistoryQuery,
     HistorySearchQuery,
     HotEventAnalysisData,
     HotEventAnalysisQuery,
+    HotEventDetailData,
+    HotEventDetailQuery,
+    HotEventsBoardData,
+    HotEventsQuery,
+    ImportanceThreshold,
     ItemKind,
     NavigationData,
     NavigationQuery,
@@ -55,6 +66,15 @@ from whatshot_mcp.contracts.v1 import (
     SourceDetail,
     SourceListData,
     SourceListQuery,
+    SubscriptionCreateRequest,
+    SubscriptionDeleteData,
+    SubscriptionInboxData,
+    SubscriptionInboxQuery,
+    SubscriptionPreviewData,
+    SubscriptionPreviewRequest,
+    SubscriptionRuleItem,
+    SubscriptionsOverviewData,
+    SubscriptionUpdateRequest,
     TrendData,
     TrendQuery,
 )
@@ -65,12 +85,14 @@ from whatshot_mcp.tools import (
     tool_specs_for_capabilities,
 )
 
-_READ_ONLY = ToolAnnotations(
-    read_only_hint=True,
-    destructive_hint=False,
-    idempotent_hint=True,
-    open_world_hint=False,
-)
+
+def _tool_annotations(spec: ToolSpec) -> ToolAnnotations:
+    return ToolAnnotations(
+        read_only_hint=spec.read_only,
+        destructive_hint=spec.destructive,
+        idempotent_hint=spec.idempotent,
+        open_world_hint=False,
+    )
 
 
 def catalog_hash(specs: tuple[ToolSpec, ...]) -> str:
@@ -80,6 +102,8 @@ def catalog_hash(specs: tuple[ToolSpec, ...]) -> str:
             "availability": spec.availability.value,
             "requiredCapability": spec.required_capability,
             "readOnly": spec.read_only,
+            "destructive": spec.destructive,
+            "idempotent": spec.idempotent,
             "requiredScopes": sorted(spec.required_scopes),
             "inputSchema": spec.input_model.model_json_schema(by_alias=True),
             "outputSchema": spec.output_model.model_json_schema(by_alias=True),
@@ -242,7 +266,7 @@ def build_mcp_server(
             return server.tool(
                 name=current.name,
                 description=current.description,
-                annotations=_READ_ONLY,
+                annotations=_tool_annotations(current),
                 meta=_tool_meta(current, frozen_catalog_hash),
             )(guarded)
 
@@ -444,6 +468,180 @@ def build_mcp_server(
                 scan_budget=scanBudget,
                 evidence_limit=evidenceLimit,
             ),
+        )
+
+    @register("whatshot_get_hot_events")
+    async def whatshot_get_hot_events(
+        board: Literal["general", "ai-tech"] = "general",
+        day: date | None = None,
+        limit: Annotated[int, Field(strict=True, ge=1, le=60)] = 20,
+    ) -> HotEventsBoardData:
+        return await backend.get_hot_events(
+            HotEventsQuery(board=board, day=day, limit=limit)
+        )
+
+    @register("whatshot_get_event_detail")
+    async def whatshot_get_event_detail(
+        eventId: Annotated[str, Field(min_length=1, max_length=120)],
+        includeSeries: bool = False,
+        seriesHours: Annotated[int, Field(strict=True, ge=1, le=168)] = 24,
+    ) -> HotEventDetailData:
+        return await backend.get_event_detail(
+            HotEventDetailQuery(
+                event_id=eventId,
+                include_series=includeSeries,
+                series_hours=seriesHours,
+            )
+        )
+
+    @register("whatshot_list_ai_timeline")
+    async def whatshot_list_ai_timeline(
+        label: str | None = None,
+        source: Literal["official", "media"] | None = None,
+        org: str | None = None,
+        region: Literal["cn", "intl", "mixed", "unknown"] | None = None,
+        importance: Literal["major", "all"] = "major",
+        year: Annotated[int | None, Field(strict=True, ge=2010, le=2100)] = None,
+        openWeights: bool | None = None,
+        cursor: str | None = None,
+        limit: Annotated[int, Field(strict=True, ge=1, le=100)] = 30,
+    ) -> AiTimelinePageData:
+        return await backend.list_ai_timeline(
+            AiTimelineQuery(
+                label=label,
+                source=source,
+                org=org,
+                region=region,
+                importance=importance,
+                year=year,
+                open_weights=openWeights,
+                cursor=cursor,
+                limit=limit,
+            )
+        )
+
+    @register("whatshot_get_ai_milestone_detail")
+    async def whatshot_get_ai_milestone_detail(
+        milestoneId: Annotated[str, Field(min_length=1, max_length=120)],
+    ) -> AiMilestoneDetailData:
+        return await backend.get_ai_milestone_detail(milestoneId)
+
+    @register("whatshot_list_subscriptions")
+    async def whatshot_list_subscriptions() -> SubscriptionsOverviewData:
+        return await backend.list_subscriptions()
+
+    @register("whatshot_get_subscription_inbox")
+    async def whatshot_get_subscription_inbox(
+        afterId: Annotated[int | None, Field(strict=True, ge=0)] = None,
+        since: AwareDatetime | None = None,
+        until: AwareDatetime | None = None,
+        importance: ImportanceThreshold | None = None,
+        subscriptionId: Annotated[int | None, Field(strict=True, ge=1)] = None,
+        limit: Annotated[int, Field(strict=True, ge=1, le=50)] = 20,
+    ) -> SubscriptionInboxData:
+        return await backend.get_subscription_inbox(
+            SubscriptionInboxQuery(
+                after_id=afterId,
+                since=since,
+                until=until,
+                importance=importance,
+                subscription_id=subscriptionId,
+                limit=limit,
+            )
+        )
+
+    @register("whatshot_preview_subscription")
+    async def whatshot_preview_subscription(
+        kind: Literal["preset", "keyword"] = "keyword",
+        presetKey: str | None = None,
+        includeTerms: list[str] | None = None,
+        excludeTerms: list[str] | None = None,
+        importanceThreshold: ImportanceThreshold = "important",
+    ) -> SubscriptionPreviewData:
+        return await backend.preview_subscription(
+            SubscriptionPreviewRequest(
+                kind=kind,
+                preset_key=presetKey,
+                include_terms=includeTerms or [],
+                exclude_terms=excludeTerms or [],
+                importance_threshold=importanceThreshold,
+            )
+        )
+
+    @register("whatshot_create_subscription")
+    async def whatshot_create_subscription(
+        kind: Literal["preset", "keyword"],
+        name: str | None = None,
+        presetKey: str | None = None,
+        includeTerms: list[str] | None = None,
+        excludeTerms: list[str] | None = None,
+        importanceThreshold: ImportanceThreshold = "important",
+        channelIds: list[int] | None = None,
+        enabled: bool = True,
+    ) -> SubscriptionRuleItem:
+        return await backend.create_subscription(
+            SubscriptionCreateRequest(
+                kind=kind,
+                name=name,
+                preset_key=presetKey,
+                include_terms=includeTerms or [],
+                exclude_terms=excludeTerms or [],
+                importance_threshold=importanceThreshold,
+                channel_ids=channelIds or [],
+                enabled=enabled,
+            )
+        )
+
+    @register("whatshot_update_subscription")
+    async def whatshot_update_subscription(
+        subscriptionId: Annotated[int, Field(strict=True, ge=1)],
+        name: str | None = None,
+        includeTerms: list[str] | None = None,
+        excludeTerms: list[str] | None = None,
+        importanceThreshold: ImportanceThreshold | None = None,
+        channelIds: list[int] | None = None,
+        enabled: bool | None = None,
+    ) -> SubscriptionRuleItem:
+        updates: dict[str, Any] = {}
+        if name is not None:
+            updates["name"] = name
+        if includeTerms is not None:
+            updates["include_terms"] = includeTerms
+        if excludeTerms is not None:
+            updates["exclude_terms"] = excludeTerms
+        if importanceThreshold is not None:
+            updates["importance_threshold"] = importanceThreshold
+        if channelIds is not None:
+            updates["channel_ids"] = channelIds
+        if enabled is not None:
+            updates["enabled"] = enabled
+        return await backend.update_subscription(
+            subscriptionId,
+            SubscriptionUpdateRequest(**updates),
+        )
+
+    @register("whatshot_delete_subscription")
+    async def whatshot_delete_subscription(
+        subscriptionId: Annotated[int, Field(strict=True, ge=1)],
+    ) -> SubscriptionDeleteData:
+        return await backend.delete_subscription(subscriptionId)
+
+    @register("whatshot_follow_entity")
+    async def whatshot_follow_entity(
+        entityType: EntityType,
+        entityId: Annotated[str, Field(min_length=1, max_length=120)],
+    ) -> SubscriptionRuleItem:
+        return await backend.follow_entity(
+            EntityFollowRequest(entity_type=entityType, entity_id=entityId)
+        )
+
+    @register("whatshot_unfollow_entity")
+    async def whatshot_unfollow_entity(
+        entityType: EntityType,
+        entityId: Annotated[str, Field(min_length=1, max_length=120)],
+    ) -> EntityUnfollowData:
+        return await backend.unfollow_entity(
+            EntityFollowRequest(entity_type=entityType, entity_id=entityId)
         )
 
     return server

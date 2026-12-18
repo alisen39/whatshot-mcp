@@ -60,6 +60,11 @@
     "CapabilityFeatures": {
       "additionalProperties": false,
       "properties": {
+        "aiTimeline": {
+          "default": false,
+          "title": "Aitimeline",
+          "type": "boolean"
+        },
         "batchCurrent": {
           "default": false,
           "title": "Batchcurrent",
@@ -83,6 +88,11 @@
         "historySearch": {
           "default": false,
           "title": "Historysearch",
+          "type": "boolean"
+        },
+        "hotEvents": {
+          "default": false,
+          "title": "Hotevents",
           "type": "boolean"
         },
         "kinds": {
@@ -116,6 +126,11 @@
         "sources": {
           "default": false,
           "title": "Sources",
+          "type": "boolean"
+        },
+        "subscriptions": {
+          "default": false,
+          "title": "Subscriptions",
           "type": "boolean"
         },
         "trendSeries": {

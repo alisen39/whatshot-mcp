@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,14 +11,22 @@ import pytest
 
 from whatshot_mcp.backend import BackendClient
 from whatshot_mcp.contracts.v1 import (
+    AiTimelineQuery,
     BackendErrorCode,
     CategoryCurrentRequest,
     CoverageQuery,
     CurrentRequest,
+    EntityFollowRequest,
     HistoryQuery,
     HistorySearchQuery,
+    HotEventDetailQuery,
+    HotEventsQuery,
     NavigationQuery,
     SourceListQuery,
+    SubscriptionCreateRequest,
+    SubscriptionInboxQuery,
+    SubscriptionPreviewRequest,
+    SubscriptionUpdateRequest,
     TrendQuery,
 )
 from whatshot_mcp.errors import (
@@ -46,11 +54,23 @@ def _success(data: dict[str, Any], request_id: str = "test") -> dict[str, Any]:
 
 
 def _capabilities(
-    *, batch_current: bool = True, history: bool = False, navigation: bool = False
+    *,
+    batch_current: bool = True,
+    history: bool = False,
+    navigation: bool = False,
+    hot_events: bool = False,
+    ai_timeline: bool = False,
+    subscriptions: bool = False,
 ) -> dict[str, Any]:
     payload = _fixture("capabilities-current.json")
     payload["data"]["features"]["batchCurrent"] = batch_current
     payload["data"]["features"]["navigation"] = navigation
+    if hot_events:
+        payload["data"]["features"]["hotEvents"] = True
+    if ai_timeline:
+        payload["data"]["features"]["aiTimeline"] = True
+    if subscriptions:
+        payload["data"]["features"]["subscriptions"] = True
     if history:
         payload["data"]["profiles"].append("history-read")
         for feature in ("history", "historySearch", "trendSeries", "coverage"):
@@ -64,6 +84,7 @@ def test_capabilities_are_cached_and_can_be_refreshed() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal calls
         assert request.url.path == "/api/v1/capabilities"
+        assert request.headers["x-whatshot-capabilities-version"] == "1.1"
         calls += 1
         return httpx.Response(200, json=_capabilities())
 
@@ -579,3 +600,378 @@ def test_capabilities_reports_board_key_version_mismatch_separately() -> None:
                 await client.get_capabilities()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("status_code", "error_code", "retryable", "details"),
+    [
+        (
+            429,
+            BackendErrorCode.DAILY_QUOTA_EXCEEDED,
+            True,
+            {"dailyLimit": 500, "resetsAt": "2026-12-19T16:00:00Z"},
+        ),
+        (
+            403,
+            BackendErrorCode.QUOTA_EXCEEDED,
+            False,
+            {"resource": "keyword_rules", "limit": 5},
+        ),
+        (404, BackendErrorCode.NOT_FOUND, False, {"eventId": "evt_missing"}),
+        (409, BackendErrorCode.CONFLICT, False, {"presetKey": "ai_releases"}),
+        (
+            403,
+            BackendErrorCode.INSUFFICIENT_SCOPE,
+            False,
+            {"requiredScope": "subscriptions:write"},
+        ),
+    ],
+)
+def test_v05_backend_error_codes_are_preserved_as_api_errors(
+    status_code: int,
+    error_code: BackendErrorCode,
+    retryable: bool,
+    details: dict[str, Any],
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/capabilities"):
+            return httpx.Response(200, json=_capabilities(subscriptions=True))
+        return httpx.Response(
+            status_code,
+            json={
+                "error": {
+                    "code": error_code.value,
+                    "message": f"Denied: {error_code.value}",
+                    "retryable": retryable,
+                    "details": details,
+                },
+                "meta": _meta("err-req"),
+            },
+        )
+
+    async def scenario() -> None:
+        async with BackendClient(
+            "http://127.0.0.1:6690/api/v1",
+            transport=httpx.MockTransport(handler),
+        ) as client:
+            with pytest.raises(BackendAPIError) as raised:
+                await client.list_subscriptions()
+        assert raised.value.code is error_code
+        assert raised.value.status_code == status_code
+        assert raised.value.retryable is retryable
+        assert raised.value.details == details
+
+    asyncio.run(scenario())
+
+
+def test_v05_hot_events_timeline_and_subscription_endpoints() -> None:
+    seen: list[tuple[str, str, dict[str, str], dict[str, Any] | None, str]] = []
+    sample_rule = {
+        "id": 7,
+        "kind": "keyword",
+        "name": "AI Watch",
+        "includeTerms": ["DeepSeek"],
+        "excludeTerms": ["rumor"],
+        "importanceThreshold": "important",
+        "channelIds": [1],
+        "enabled": True,
+        "hitCount7d": 3,
+        "noiseCount7d": 5,
+        "createdAt": "2026-12-18T00:00:00Z",
+        "updatedAt": "2026-12-18T00:00:00Z",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content) if request.content else None
+        tool_name = request.headers["x-whatshot-tool-name"]
+        seen.append(
+            (
+                request.method,
+                request.url.raw_path.decode(),
+                dict(request.url.params),
+                body,
+                tool_name,
+            )
+        )
+        path = request.url.path
+        if path.endswith("/capabilities"):
+            assert request.headers["x-whatshot-capabilities-version"] == "1.1"
+            return httpx.Response(
+                200,
+                json=_capabilities(
+                    hot_events=True, ai_timeline=True, subscriptions=True
+                ),
+            )
+        if path.endswith("/hot-events"):
+            return httpx.Response(
+                200,
+                json=_success(
+                    {
+                        "board": "ai-tech",
+                        "mode": "history",
+                        "date": "2026-12-18",
+                        "totalCount": 0,
+                        "items": [],
+                    }
+                ),
+            )
+        if "/hot-events/" in path:
+            return httpx.Response(
+                200,
+                json=_success(
+                    {
+                        "eventId": "evt/1",
+                        "requestedId": "evt/1",
+                        "title": "Event One",
+                        "isAi": True,
+                        "firstSeenAt": "2026-12-18T00:00:00Z",
+                        "lastSeenAt": "2026-12-18T01:00:00Z",
+                    }
+                ),
+            )
+        if path.endswith("/milestones"):
+            return httpx.Response(
+                200, json=_success({"items": [], "nextCursor": None})
+            )
+        if "/milestones/" in path:
+            return httpx.Response(
+                200,
+                json=_success(
+                    {
+                        "id": "ms/1",
+                        "title": "Milestone One",
+                        "importance": "major",
+                        "region": "intl",
+                        "label": "official",
+                        "tier": "tier1",
+                        "status": "official",
+                        "sourceKind": "official",
+                        "occurredAt": "2026-12-18T00:00:00Z",
+                        "sources": [],
+                    }
+                ),
+            )
+        if path.endswith("/me/subscriptions") and request.method == "GET":
+            return httpx.Response(
+                200,
+                json=_success(
+                    {
+                        "plan": {"code": "beta_free", "label": "Beta Free"},
+                        "quota": {
+                            "maxPresets": 3,
+                            "maxKeywordRules": 5,
+                            "maxIncludeTerms": 5,
+                            "maxExcludeTerms": 5,
+                            "maxEntityFollows": 10,
+                            "maxWebhookChannels": 2,
+                            "maxWebhookDeliveriesPerDay": 20,
+                            "maxEmailChannels": 1,
+                        },
+                        "usage": {
+                            "presets": 0,
+                            "keywordRules": 1,
+                            "entityFollows": 0,
+                            "webhookChannels": 0,
+                            "emailChannels": 0,
+                            "webhookDeliveriesToday": 0,
+                        },
+                        "presetsCatalog": [],
+                        "subscriptions": [sample_rule],
+                        "channels": [],
+                    }
+                ),
+            )
+        if path.endswith("/me/subscriptions/inbox"):
+            return httpx.Response(
+                200,
+                json=_success(
+                    {
+                        "items": [],
+                        "nextAfterId": 10,
+                        "hasMore": False,
+                        "todayNoiseCount": 2,
+                        "todayNoiseSamples": [],
+                    }
+                ),
+            )
+        if path.endswith("/me/subscriptions/preview"):
+            return httpx.Response(
+                200,
+                json=_success(
+                    {
+                        "matchedEventCount": 2,
+                        "filteredNoiseCount": 4,
+                        "windowDays": 7,
+                        "samples": [],
+                        "noiseSamples": [],
+                    }
+                ),
+            )
+        if path.endswith("/me/subscriptions") and request.method == "POST":
+            return httpx.Response(200, json=_success(sample_rule))
+        if path.endswith("/me/subscriptions/7") and request.method == "PATCH":
+            return httpx.Response(
+                200, json=_success({**sample_rule, "enabled": False})
+            )
+        if path.endswith("/me/subscriptions/7") and request.method == "DELETE":
+            return httpx.Response(
+                200, json=_success({"deleted": True, "subscriptionId": 7})
+            )
+        if path.endswith("/me/subscriptions/follows") and request.method == "POST":
+            return httpx.Response(
+                200,
+                json=_success(
+                    {
+                        **sample_rule,
+                        "id": 9,
+                        "kind": "entity",
+                        "entityType": "event",
+                        "entityId": "evt/1",
+                    }
+                ),
+            )
+        if "/me/subscriptions/follows/" in path and request.method == "DELETE":
+            return httpx.Response(
+                200,
+                json=_success(
+                    {"unfollowed": True, "entityType": "event", "entityId": "evt/1"}
+                ),
+            )
+        raise AssertionError(f"Unexpected request: {request.method} {request.url}")
+
+    async def scenario() -> None:
+        async with BackendClient(
+            "http://127.0.0.1:6690/api/v1",
+            transport=httpx.MockTransport(handler),
+        ) as client:
+            board = await client.get_hot_events(
+                HotEventsQuery(board="ai-tech", day=date(2026, 12, 18), limit=10)
+            )
+            detail = await client.get_event_detail(
+                HotEventDetailQuery(
+                    event_id="evt/1", include_series=True, series_hours=48
+                )
+            )
+            timeline = await client.list_ai_timeline(
+                AiTimelineQuery(org="openai", open_weights=True, year=2026, limit=5)
+            )
+            milestone = await client.get_ai_milestone_detail("ms/1")
+            overview = await client.list_subscriptions()
+            inbox = await client.get_subscription_inbox(
+                SubscriptionInboxQuery(
+                    after_id=5,
+                    since=datetime(2026, 12, 18, tzinfo=UTC),
+                    importance="major",
+                    subscription_id=7,
+                    limit=10,
+                )
+            )
+            preview = await client.preview_subscription(
+                SubscriptionPreviewRequest(
+                    kind="keyword",
+                    include_terms=["DeepSeek"],
+                    importance_threshold="important",
+                )
+            )
+            created = await client.create_subscription(
+                SubscriptionCreateRequest(
+                    kind="keyword",
+                    name="AI Watch",
+                    include_terms=["DeepSeek"],
+                    exclude_terms=["rumor"],
+                    channel_ids=[1],
+                )
+            )
+            updated = await client.update_subscription(
+                7, SubscriptionUpdateRequest(enabled=False, exclude_terms=[])
+            )
+            deleted = await client.delete_subscription(7)
+            followed = await client.follow_entity(
+                EntityFollowRequest(entity_type="event", entity_id="evt/1")
+            )
+            unfollowed = await client.unfollow_entity(
+                EntityFollowRequest(entity_type="event", entity_id="evt/1")
+            )
+
+        assert board.board == "ai-tech"
+        assert detail.event_id == "evt/1"
+        assert timeline.items == []
+        assert milestone.id == "ms/1"
+        assert overview.subscriptions[0].hit_count_7d == 3
+        assert inbox.next_after_id == 10
+        assert preview.matched_event_count == 2
+        assert created.id == 7
+        assert updated.enabled is False
+        assert deleted.deleted is True
+        assert followed.entity_id == "evt/1"
+        assert unfollowed.unfollowed is True
+
+    asyncio.run(scenario())
+
+    by_tool = {tool: (method, raw_path, params, body) for method, raw_path, params, body, tool in seen}
+    assert by_tool["whatshot_get_hot_events"][:3] == (
+        "GET",
+        "/api/v1/hot-events?board=ai-tech&day=2026-12-18&limit=10",
+        {"board": "ai-tech", "day": "2026-12-18", "limit": "10"},
+    )
+    assert by_tool["whatshot_get_event_detail"][:3] == (
+        "GET",
+        "/api/v1/hot-events/evt%2F1?includeSeries=true&seriesHours=48",
+        {"includeSeries": "true", "seriesHours": "48"},
+    )
+    assert by_tool["whatshot_list_ai_timeline"][2] == {
+        "org": "openai",
+        "importance": "major",
+        "year": "2026",
+        "openWeights": "true",
+        "limit": "5",
+    }
+    assert by_tool["whatshot_get_ai_milestone_detail"][1] == "/api/v1/milestones/ms%2F1"
+    assert by_tool["whatshot_get_subscription_inbox"][2] == {
+        "afterId": "5",
+        "since": "2026-12-18T00:00:00Z",
+        "importance": "major",
+        "subscriptionId": "7",
+        "limit": "10",
+    }
+    # PATCH omits None fields while retaining explicit False and []
+    assert by_tool["whatshot_update_subscription"] == (
+        "PATCH",
+        "/api/v1/me/subscriptions/7",
+        {},
+        {"excludeTerms": [], "enabled": False},
+    )
+    assert by_tool["whatshot_delete_subscription"][:2] == (
+        "DELETE",
+        "/api/v1/me/subscriptions/7",
+    )
+    assert by_tool["whatshot_unfollow_entity"][:2] == (
+        "DELETE",
+        "/api/v1/me/subscriptions/follows/event/evt%2F1",
+    )
+
+
+def test_v05_capability_gating_avoids_endpoint_calls() -> None:
+    paths: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        paths.append(request.url.path)
+        return httpx.Response(200, json=_capabilities())
+
+    async def scenario() -> None:
+        async with BackendClient(
+            "http://127.0.0.1:6690/api/v1",
+            transport=httpx.MockTransport(handler),
+        ) as client:
+            with pytest.raises(UnsupportedCapability) as e1:
+                await client.get_hot_events(HotEventsQuery())
+            with pytest.raises(UnsupportedCapability) as e2:
+                await client.list_ai_timeline(AiTimelineQuery())
+            with pytest.raises(UnsupportedCapability) as e3:
+                await client.list_subscriptions()
+        assert e1.value.capability == "hotEvents"
+        assert e2.value.capability == "aiTimeline"
+        assert e3.value.capability == "subscriptions"
+
+    asyncio.run(scenario())
+    assert paths == ["/api/v1/capabilities"]

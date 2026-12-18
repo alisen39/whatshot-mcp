@@ -20,4 +20,21 @@ def test_tool_spec_records_read_only_and_scopes() -> None:
     )
 
     assert spec.read_only is True
+    assert spec.destructive is False
+    assert spec.idempotent is True
     assert spec.required_scopes == {"data:read"}
+
+    write_spec = ToolSpec(
+        name="delete_item",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        required_scopes=frozenset({"subscriptions:write"}),
+        read_only=False,
+        destructive=True,
+        idempotent=True,
+        input_model=CurrentRequest,
+        output_model=CurrentData,
+    )
+    assert write_spec.read_only is False
+    assert write_spec.destructive is True
+    assert write_spec.idempotent is True

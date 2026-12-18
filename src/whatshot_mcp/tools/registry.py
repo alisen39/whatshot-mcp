@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 from whatshot_mcp.contracts.v1 import (
+    AiMilestoneDetailData,
+    AiMilestoneDetailQuery,
+    AiTimelinePageData,
+    AiTimelineQuery,
     BackendCapabilities,
     BatchCurrentData,
     BatchCurrentRequest,
@@ -12,11 +16,17 @@ from whatshot_mcp.contracts.v1 import (
     CoverageQuery,
     CurrentData,
     CurrentRequest,
+    EntityFollowRequest,
+    EntityUnfollowData,
     HistoryPageData,
     HistoryQuery,
     HistorySearchQuery,
     HotEventAnalysisData,
     HotEventAnalysisQuery,
+    HotEventDetailData,
+    HotEventDetailQuery,
+    HotEventsBoardData,
+    HotEventsQuery,
     NavigationData,
     NavigationQuery,
     NewsflashCoverageAnalysisData,
@@ -24,6 +34,16 @@ from whatshot_mcp.contracts.v1 import (
     SourceDetail,
     SourceListData,
     SourceListQuery,
+    SubscriptionCreateRequest,
+    SubscriptionDeleteData,
+    SubscriptionDeleteInput,
+    SubscriptionInboxData,
+    SubscriptionInboxQuery,
+    SubscriptionPreviewData,
+    SubscriptionPreviewRequest,
+    SubscriptionRuleItem,
+    SubscriptionsOverviewData,
+    SubscriptionUpdateInput,
     TrendData,
     TrendQuery,
 )
@@ -31,6 +51,8 @@ from whatshot_mcp.tools.models import EmptyInput, SourceSchemaInput
 from whatshot_mcp.tools.spec import ToolAvailability, ToolSpec
 
 _DATA_READ = frozenset({"data:read"})
+_SUBSCRIPTIONS_READ = frozenset({"subscriptions:read"})
+_SUBSCRIPTIONS_WRITE = frozenset({"subscriptions:write"})
 
 _UNSORTED_TOOL_SPECS: tuple[ToolSpec, ...] = (
     ToolSpec(
@@ -174,6 +196,163 @@ _UNSORTED_CLOUD_TOOL_SPECS: tuple[ToolSpec, ...] = (
         read_only=True,
         description="Read current boards for sites in one navigation category.",
     ),
+    ToolSpec(
+        name="whatshot_get_hot_events",
+        availability=ToolAvailability.CLOUD,
+        required_capability="hotEvents",
+        input_model=HotEventsQuery,
+        output_model=HotEventsBoardData,
+        required_scopes=_DATA_READ,
+        read_only=True,
+        description=(
+            "Read the aggregated hot events board (general or ai-tech), "
+            "either live current or a past day snapshot."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_get_event_detail",
+        availability=ToolAvailability.CLOUD,
+        required_capability="hotEvents",
+        input_model=HotEventDetailQuery,
+        output_model=HotEventDetailData,
+        required_scopes=_DATA_READ,
+        read_only=True,
+        description=(
+            "Read detail, cross-source evidence, and optional heat series "
+            "for one aggregated hot event."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_list_ai_timeline",
+        availability=ToolAvailability.CLOUD,
+        required_capability="aiTimeline",
+        input_model=AiTimelineQuery,
+        output_model=AiTimelinePageData,
+        required_scopes=_DATA_READ,
+        read_only=True,
+        description=(
+            "Query the AI model release timeline with filters for label, "
+            "source, organization, region, importance, year, and open weights."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_get_ai_milestone_detail",
+        availability=ToolAvailability.CLOUD,
+        required_capability="aiTimeline",
+        input_model=AiMilestoneDetailQuery,
+        output_model=AiMilestoneDetailData,
+        required_scopes=_DATA_READ,
+        read_only=True,
+        description=(
+            "Read one AI milestone's status transitions, claims, and "
+            "official/media source citations."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_list_subscriptions",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=EmptyInput,
+        output_model=SubscriptionsOverviewData,
+        required_scopes=_SUBSCRIPTIONS_READ,
+        read_only=True,
+        description=(
+            "Read the current user's subscription plan, quotas, usage, preset "
+            "catalog, rules, and masked delivery channels."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_get_subscription_inbox",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=SubscriptionInboxQuery,
+        output_model=SubscriptionInboxData,
+        required_scopes=_SUBSCRIPTIONS_READ,
+        read_only=True,
+        description=(
+            "Read the current user's deduplicated high-signal subscription "
+            "inbox with incremental cursor and daily noise summary."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_preview_subscription",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=SubscriptionPreviewRequest,
+        output_model=SubscriptionPreviewData,
+        required_scopes=_SUBSCRIPTIONS_READ,
+        read_only=True,
+        description=(
+            "Backtest a preset or keyword subscription rule against the last "
+            "7 days of events before saving it."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_create_subscription",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=SubscriptionCreateRequest,
+        output_model=SubscriptionRuleItem,
+        required_scopes=_SUBSCRIPTIONS_WRITE,
+        read_only=False,
+        destructive=False,
+        idempotent=False,
+        description="Create a preset channel or keyword topic subscription rule.",
+    ),
+    ToolSpec(
+        name="whatshot_update_subscription",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=SubscriptionUpdateInput,
+        output_model=SubscriptionRuleItem,
+        required_scopes=_SUBSCRIPTIONS_WRITE,
+        read_only=False,
+        destructive=False,
+        idempotent=True,
+        description=(
+            "Update an existing subscription rule's name, terms, importance "
+            "threshold, bound channels, or enabled status."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_delete_subscription",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=SubscriptionDeleteInput,
+        output_model=SubscriptionDeleteData,
+        required_scopes=_SUBSCRIPTIONS_WRITE,
+        read_only=False,
+        destructive=True,
+        idempotent=True,
+        description="Delete one subscription rule by subscriptionId.",
+    ),
+    ToolSpec(
+        name="whatshot_follow_entity",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=EntityFollowRequest,
+        output_model=SubscriptionRuleItem,
+        required_scopes=_SUBSCRIPTIONS_WRITE,
+        read_only=False,
+        destructive=False,
+        idempotent=True,
+        description=(
+            "Follow a single hot event or AI milestone for status progression "
+            "updates (idempotent)."
+        ),
+    ),
+    ToolSpec(
+        name="whatshot_unfollow_entity",
+        availability=ToolAvailability.CLOUD,
+        required_capability="subscriptions",
+        input_model=EntityFollowRequest,
+        output_model=EntityUnfollowData,
+        required_scopes=_SUBSCRIPTIONS_WRITE,
+        read_only=False,
+        destructive=True,
+        idempotent=True,
+        description="Unfollow a single hot event or AI milestone.",
+    ),
 )
 
 CORE_READ_TOOL_SPECS: tuple[ToolSpec, ...] = tuple(
@@ -200,6 +379,9 @@ _CAPABILITY_FEATURE_FIELDS: dict[str, str | None] = {
     "coverage": "coverage",
     "navigation": "navigation",
     "semanticSearch": "semantic_search",
+    "hotEvents": "hot_events",
+    "aiTimeline": "ai_timeline",
+    "subscriptions": "subscriptions",
 }
 
 if len(ALL_TOOL_MAP) != len(ALL_TOOL_SPECS):  # pragma: no cover

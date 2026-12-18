@@ -1,0 +1,232 @@
+{
+  "$defs": {
+    "ResponseMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Contractversion",
+          "type": "string"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generatedat"
+        },
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Requestid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "title": "ResponseMeta",
+      "type": "object"
+    },
+    "SubscriptionInboxData": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "title": "Hasmore",
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/SubscriptionInboxItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "nextAfterId": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nextafterid"
+        },
+        "todayNoiseCount": {
+          "title": "Todaynoisecount",
+          "type": "integer"
+        },
+        "todayNoiseSamples": {
+          "items": {
+            "$ref": "#/$defs/SubscriptionNoiseSample"
+          },
+          "title": "Todaynoisesamples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore",
+        "todayNoiseCount"
+      ],
+      "title": "SubscriptionInboxData",
+      "type": "object"
+    },
+    "SubscriptionInboxItem": {
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "title": "Createdat",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "importanceLevel": {
+          "enum": [
+            "major",
+            "important",
+            "digest"
+          ],
+          "title": "Importancelevel",
+          "type": "string"
+        },
+        "importanceReason": {
+          "title": "Importancereason",
+          "type": "string"
+        },
+        "occurredAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Occurredat"
+        },
+        "progressId": {
+          "title": "Progressid",
+          "type": "integer"
+        },
+        "sourceKind": {
+          "title": "Sourcekind",
+          "type": "string"
+        },
+        "sourceNames": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourcenames",
+          "type": "array"
+        },
+        "subscriptionId": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subscriptionid"
+        },
+        "subscriptionName": {
+          "title": "Subscriptionname",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "progressId",
+        "subscriptionName",
+        "sourceKind",
+        "title",
+        "summary",
+        "url",
+        "importanceLevel",
+        "importanceReason",
+        "createdAt"
+      ],
+      "title": "SubscriptionInboxItem",
+      "type": "object"
+    },
+    "SubscriptionNoiseSample": {
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "title": "Createdat",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "subscriptionName": {
+          "title": "Subscriptionname",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "reason",
+        "subscriptionName",
+        "createdAt"
+      ],
+      "title": "SubscriptionNoiseSample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/SubscriptionInboxData"
+    },
+    "meta": {
+      "$ref": "#/$defs/ResponseMeta"
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "title": "SuccessEnvelope[SubscriptionInboxData]",
+  "type": "object"
+}

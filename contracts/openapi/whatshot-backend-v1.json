@@ -17,6 +17,19 @@
     "/capabilities": {
       "get": {
         "operationId": "getCapabilities",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Whatshot-Capabilities-Version",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1.1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -987,6 +1000,1523 @@
               "application/json": {
                 "schema": {
                   "$ref": "../jsonschema/v1/trend-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "data:read"
+        ]
+      }
+    },
+    "/hot-events": {
+      "get": {
+        "operationId": "getHotEvents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "board",
+            "required": false,
+            "schema": {
+              "default": "general",
+              "enum": [
+                "general",
+                "ai-tech"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 60,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/hot-events-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "data:read"
+        ]
+      }
+    },
+    "/hot-events/{eventId}": {
+      "get": {
+        "operationId": "getEventDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eventId",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeSeries",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seriesHours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 168,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/hot-event-detail-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "data:read"
+        ]
+      }
+    },
+    "/me/subscriptions": {
+      "get": {
+        "operationId": "listSubscriptions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/subscriptions-overview-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:read"
+        ]
+      },
+      "post": {
+        "operationId": "createSubscription",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../jsonschema/v1/subscription-create-request.schema.json"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/subscription-rule-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:write"
+        ]
+      }
+    },
+    "/me/subscriptions/follows": {
+      "post": {
+        "operationId": "followEntity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../jsonschema/v1/entity-follow-request.schema.json"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/subscription-rule-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:write"
+        ]
+      }
+    },
+    "/me/subscriptions/follows/{entityType}/{entityId}": {
+      "delete": {
+        "operationId": "unfollowEntity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entityType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "event",
+                "milestone"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "entityId",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/entity-unfollow-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:write"
+        ]
+      }
+    },
+    "/me/subscriptions/inbox": {
+      "get": {
+        "operationId": "getSubscriptionInbox",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "afterId",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "importance",
+            "required": false,
+            "schema": {
+              "enum": [
+                "major",
+                "important",
+                "digest"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subscriptionId",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/subscription-inbox-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:read"
+        ]
+      }
+    },
+    "/me/subscriptions/preview": {
+      "post": {
+        "operationId": "previewSubscription",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../jsonschema/v1/subscription-preview-request.schema.json"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/subscription-preview-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:read"
+        ]
+      }
+    },
+    "/me/subscriptions/{subscriptionId}": {
+      "delete": {
+        "operationId": "deleteSubscription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/subscription-delete-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:write"
+        ]
+      },
+      "patch": {
+        "operationId": "updateSubscription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../jsonschema/v1/subscription-update-request.schema.json"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/subscription-rule-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "subscriptions:write"
+        ]
+      }
+    },
+    "/milestones": {
+      "get": {
+        "operationId": "listAiTimeline",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "enum": [
+                "official",
+                "media"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "org",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "enum": [
+                "cn",
+                "intl",
+                "mixed",
+                "unknown"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "importance",
+            "required": false,
+            "schema": {
+              "default": "major",
+              "enum": [
+                "major",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2010,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "openWeights",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/ai-timeline-response.schema.json"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/error-response.schema.json"
+                }
+              }
+            },
+            "description": "Stable Backend error response"
+          }
+        },
+        "x-whatshot-required-scopes": [
+          "data:read"
+        ]
+      }
+    },
+    "/milestones/{milestoneId}": {
+      "get": {
+        "operationId": "getAiMilestoneDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "milestoneId",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../jsonschema/v1/ai-milestone-detail-response.schema.json"
                 }
               }
             },

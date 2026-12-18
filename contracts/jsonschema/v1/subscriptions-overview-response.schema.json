@@ -1,0 +1,457 @@
+{
+  "$defs": {
+    "ResponseMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Contractversion",
+          "type": "string"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generatedat"
+        },
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Requestid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "title": "ResponseMeta",
+      "type": "object"
+    },
+    "SubscriptionChannelSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "channelType": {
+          "title": "Channeltype",
+          "type": "string"
+        },
+        "digestSchedule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Digestschedule"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "quietHoursEnabled": {
+          "title": "Quiethoursenabled",
+          "type": "boolean"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "targetMasked": {
+          "title": "Targetmasked",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "channelType",
+        "name",
+        "targetMasked",
+        "status",
+        "quietHoursEnabled"
+      ],
+      "title": "SubscriptionChannelSummary",
+      "type": "object"
+    },
+    "SubscriptionPlanInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expiresat"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "label"
+      ],
+      "title": "SubscriptionPlanInfo",
+      "type": "object"
+    },
+    "SubscriptionPresetInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "defaultThreshold": {
+          "enum": [
+            "major",
+            "important",
+            "digest"
+          ],
+          "title": "Defaultthreshold",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "presetKey": {
+          "title": "Presetkey",
+          "type": "string"
+        }
+      },
+      "required": [
+        "presetKey",
+        "name",
+        "description",
+        "defaultThreshold"
+      ],
+      "title": "SubscriptionPresetInfo",
+      "type": "object"
+    },
+    "SubscriptionQuotaInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "maxEmailChannels": {
+          "title": "Maxemailchannels",
+          "type": "integer"
+        },
+        "maxEntityFollows": {
+          "title": "Maxentityfollows",
+          "type": "integer"
+        },
+        "maxExcludeTerms": {
+          "title": "Maxexcludeterms",
+          "type": "integer"
+        },
+        "maxIncludeTerms": {
+          "title": "Maxincludeterms",
+          "type": "integer"
+        },
+        "maxKeywordRules": {
+          "title": "Maxkeywordrules",
+          "type": "integer"
+        },
+        "maxPresets": {
+          "title": "Maxpresets",
+          "type": "integer"
+        },
+        "maxWebhookChannels": {
+          "title": "Maxwebhookchannels",
+          "type": "integer"
+        },
+        "maxWebhookDeliveriesPerDay": {
+          "title": "Maxwebhookdeliveriesperday",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "maxPresets",
+        "maxKeywordRules",
+        "maxIncludeTerms",
+        "maxExcludeTerms",
+        "maxEntityFollows",
+        "maxWebhookChannels",
+        "maxWebhookDeliveriesPerDay",
+        "maxEmailChannels"
+      ],
+      "title": "SubscriptionQuotaInfo",
+      "type": "object"
+    },
+    "SubscriptionRuleItem": {
+      "additionalProperties": false,
+      "properties": {
+        "channelIds": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Channelids",
+          "type": "array"
+        },
+        "createdAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Createdat"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "entityId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entityid"
+        },
+        "entityType": {
+          "anyOf": [
+            {
+              "enum": [
+                "event",
+                "milestone"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entitytype"
+        },
+        "excludeTerms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excludeterms",
+          "type": "array"
+        },
+        "hitCount7d": {
+          "default": 0,
+          "title": "Hitcount7D",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "importanceThreshold": {
+          "enum": [
+            "major",
+            "important",
+            "digest"
+          ],
+          "title": "Importancethreshold",
+          "type": "string"
+        },
+        "includeTerms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Includeterms",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "preset",
+            "keyword",
+            "entity"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "noiseCount7d": {
+          "default": 0,
+          "title": "Noisecount7D",
+          "type": "integer"
+        },
+        "presetKey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Presetkey"
+        },
+        "promptText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompttext"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updatedat"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "importanceThreshold",
+        "enabled"
+      ],
+      "title": "SubscriptionRuleItem",
+      "type": "object"
+    },
+    "SubscriptionUsageInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "emailChannels": {
+          "title": "Emailchannels",
+          "type": "integer"
+        },
+        "entityFollows": {
+          "title": "Entityfollows",
+          "type": "integer"
+        },
+        "keywordRules": {
+          "title": "Keywordrules",
+          "type": "integer"
+        },
+        "presets": {
+          "title": "Presets",
+          "type": "integer"
+        },
+        "webhookChannels": {
+          "title": "Webhookchannels",
+          "type": "integer"
+        },
+        "webhookDeliveriesToday": {
+          "title": "Webhookdeliveriestoday",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "presets",
+        "keywordRules",
+        "entityFollows",
+        "webhookChannels",
+        "emailChannels",
+        "webhookDeliveriesToday"
+      ],
+      "title": "SubscriptionUsageInfo",
+      "type": "object"
+    },
+    "SubscriptionsOverviewData": {
+      "additionalProperties": false,
+      "properties": {
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/SubscriptionChannelSummary"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "plan": {
+          "$ref": "#/$defs/SubscriptionPlanInfo"
+        },
+        "presetsCatalog": {
+          "items": {
+            "$ref": "#/$defs/SubscriptionPresetInfo"
+          },
+          "title": "Presetscatalog",
+          "type": "array"
+        },
+        "quota": {
+          "$ref": "#/$defs/SubscriptionQuotaInfo"
+        },
+        "subscriptions": {
+          "items": {
+            "$ref": "#/$defs/SubscriptionRuleItem"
+          },
+          "title": "Subscriptions",
+          "type": "array"
+        },
+        "usage": {
+          "$ref": "#/$defs/SubscriptionUsageInfo"
+        }
+      },
+      "required": [
+        "plan",
+        "quota",
+        "usage",
+        "presetsCatalog",
+        "subscriptions",
+        "channels"
+      ],
+      "title": "SubscriptionsOverviewData",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/SubscriptionsOverviewData"
+    },
+    "meta": {
+      "$ref": "#/$defs/ResponseMeta"
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "title": "SuccessEnvelope[SubscriptionsOverviewData]",
+  "type": "object"
+}

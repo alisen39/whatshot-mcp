@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "board": {
+      "default": "general",
+      "enum": [
+        "general",
+        "ai-tech"
+      ],
+      "title": "Board",
+      "type": "string"
+    },
+    "day": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Day"
+    },
+    "limit": {
+      "default": 20,
+      "maximum": 60,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    }
+  },
+  "title": "HotEventsQuery",
+  "type": "object"
+}

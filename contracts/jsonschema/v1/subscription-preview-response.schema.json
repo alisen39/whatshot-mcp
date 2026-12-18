@@ -1,0 +1,163 @@
+{
+  "$defs": {
+    "ResponseMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Contractversion",
+          "type": "string"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generatedat"
+        },
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Requestid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "title": "ResponseMeta",
+      "type": "object"
+    },
+    "SubscriptionPreviewData": {
+      "additionalProperties": false,
+      "properties": {
+        "filteredNoiseCount": {
+          "title": "Filterednoisecount",
+          "type": "integer"
+        },
+        "matchedEventCount": {
+          "title": "Matchedeventcount",
+          "type": "integer"
+        },
+        "noiseSamples": {
+          "items": {
+            "$ref": "#/$defs/SubscriptionPreviewNoiseSample"
+          },
+          "title": "Noisesamples",
+          "type": "array"
+        },
+        "presetLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Presetlabel"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/SubscriptionPreviewSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        },
+        "windowDays": {
+          "title": "Windowdays",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "matchedEventCount",
+        "filteredNoiseCount",
+        "windowDays"
+      ],
+      "title": "SubscriptionPreviewData",
+      "type": "object"
+    },
+    "SubscriptionPreviewNoiseSample": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "reason"
+      ],
+      "title": "SubscriptionPreviewNoiseSample",
+      "type": "object"
+    },
+    "SubscriptionPreviewSample": {
+      "additionalProperties": false,
+      "properties": {
+        "importanceLevel": {
+          "enum": [
+            "major",
+            "important",
+            "digest"
+          ],
+          "title": "Importancelevel",
+          "type": "string"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "title": "Occurredat",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "importanceLevel",
+        "reason",
+        "url",
+        "occurredAt"
+      ],
+      "title": "SubscriptionPreviewSample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/SubscriptionPreviewData"
+    },
+    "meta": {
+      "$ref": "#/$defs/ResponseMeta"
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "title": "SuccessEnvelope[SubscriptionPreviewData]",
+  "type": "object"
+}

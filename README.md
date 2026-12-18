@@ -2,7 +2,7 @@
 
 # 🔥 WhatsHot MCP
 
-**Give Claude, Cursor, and any MCP client live access to trending lists, newsflashes, gold prices, and historical trends from 400+ Chinese & global tech sites.**
+**Give Claude, Cursor, and any MCP client live access to trending lists, newsflashes, gold prices, aggregated hot events, AI model release timelines, and personal event subscriptions from 400+ Chinese & global tech sites.**
 
 [Connect in 30 Seconds](#connect-in-30-seconds-hosted) · [What You Can Ask](#what-you-can-ask) · [Available Tools](#available-tools) · [Self-Host Locally](#self-host-locally) · [Architecture & Contract](#architecture--contract-v1)
 
@@ -29,6 +29,9 @@
 Once connected to Claude Code, Cursor, OpenCode, or any Streamable HTTP MCP client, you can ask:
 
 - *"What is trending right now across Weibo, Zhihu, Bilibili, and GitHub?"*
+- *"Give me today's top AI & tech hot events and the latest official AI model releases from 2026."*
+- *"Check my WhatsHot subscription inbox since yesterday morning and summarize only major updates."*
+- *"Backtest a keyword subscription for DeepSeek and OpenAI over the last 7 days, then create it if the daily signal volume looks reasonable."*
 - *"Track how long topic X stayed on hot lists over the last week, where it appeared first, and what rank it peaked at."*
 - *"Summarize the most important Chinese financial newsflashes from Cailian Press and Wallstreetcn in the last 3 hours."*
 - *"Compare today's retail gold prices across Chow Tai Fook, Lao Feng Xiang, and Lukfook."*
@@ -39,7 +42,11 @@ Once connected to Claude Code, Cursor, OpenCode, or any Streamable HTTP MCP clie
 
 No local installation required.
 
-1. **Create a free API key** at [whatshot.top/account/developer](https://whatshot.top/account/developer) (keys start with `wh_live_`; standard accounts include **50 free calls/day**, resetting at `00:00 Asia/Shanghai`).
+1. **Create a free API key** at [whatshot.top/account/developer](https://whatshot.top/account/developer) (keys start with `wh_live_`; standard accounts include **500 free calls/day**, resetting at `00:00 Asia/Shanghai`). Choose least-privilege scopes for your key:
+   - `data:read` *(default)* — hot lists, newsflashes, gold prices, history, navigation, aggregated hot events, and AI model timeline.
+   - `live:fetch` *(optional)* — force live upstream refresh (`freshness=live`).
+   - `subscriptions:read` *(optional)* — read your subscription rules, quota, masked delivery channels, deduplicated inbox, and 7-day backtest previews.
+   - `subscriptions:write` *(optional)* — create, update, or delete subscription rules and follow/unfollow individual events or AI milestones. Webhook/email channel secrets remain managed exclusively on [whatshot.top/my/subscriptions](https://whatshot.top/my/subscriptions).
 2. **Add the remote MCP server** to your client config (setup guide: [whatshot.top/developers](https://whatshot.top/developers)):
 
 ```json
@@ -121,6 +128,28 @@ At startup, `whatshot-mcp` fetches the backend's capability snapshot and registe
 | `whatshot_list_navigation` | Cursor-paged category and site directory discovery |
 | `whatshot_fetch_category_hotlists` | Fetch bounded current boards for an entire category |
 
+### Aggregated Hot Events & AI Timeline *(Cloud only; requires `data:read`)*
+
+| Tool | Capability | What it does |
+| --- | --- | --- |
+| `whatshot_get_hot_events` | `hotEvents` | Read the live or historical daily aggregated hot events board (`general` or `ai-tech`) |
+| `whatshot_get_event_detail` | `hotEvents` | Read one hot event's detail, cross-source evidence, and optional heat series |
+| `whatshot_list_ai_timeline` | `aiTimeline` | Query the AI model release timeline with org, region, status label, year, and open-weights filters |
+| `whatshot_get_ai_milestone_detail` | `aiTimeline` | Read one AI milestone's status transitions, claims, and official/media citations |
+
+### Personal Event Subscriptions *(Cloud only; registered when `subscriptions=true`)*
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `whatshot_list_subscriptions` | `subscriptions:read` | Read your plan, quotas, usage, preset catalog, rules, and masked delivery channels |
+| `whatshot_get_subscription_inbox` | `subscriptions:read` | Pull deduplicated high-signal inbox updates (with `afterId` cursor) and today's filtered noise summary |
+| `whatshot_preview_subscription` | `subscriptions:read` | Backtest a preset or keyword rule against the last 7 days of events |
+| `whatshot_create_subscription` | `subscriptions:write` | Create a preset channel or keyword topic subscription rule |
+| `whatshot_update_subscription` | `subscriptions:write` | Update a rule's name, include/exclude terms, importance threshold, bound channels, or enabled state |
+| `whatshot_delete_subscription` | `subscriptions:write` | Delete a subscription rule by `subscriptionId` |
+| `whatshot_follow_entity` | `subscriptions:write` | Follow one hot event or AI milestone for progression updates (idempotent) |
+| `whatshot_unfollow_entity` | `subscriptions:write` | Unfollow one hot event or AI milestone |
+
 ---
 
 ## Architecture & Contract v1
@@ -166,7 +195,7 @@ WHATSHOT_MCP_BACKEND_CAPABILITIES_TTL_SECONDS
 - **Keyword matching**: Matches title/description — Chinese by substring characters, non-CJK scripts by whole words (`GPT` matches `ChatGPT`, `AI` does not match `said`).
 - **Cloud search index**: Returns one evidence record per hot-list item per day (`observedAt`/`firstSeenAt`, `lastSeenAt`, best `rank`) and one per newsflash for the last 90 days. Use `whatshot_get_trend_series` for every raw capture of one item.
 - **Bounded analysis**: `whatshot_analyze_hot_event` and `whatshot_analyze_newsflash_coverage` separate `scanBudget` (records examined) from `evidenceLimit` (records returned) and always report `analysisComplete`, `scannedCount`, and `coverage`.
-- **Errors**: Failed tool calls return `isError=true` with stable backend error codes (e.g. `UNKNOWN_SOURCE`, `UPSTREAM_UNAVAILABLE`, `DAILY_QUOTA_EXCEEDED` with `Retry-After` and `resetsAt`).
+- **Errors**: Failed tool calls return `isError=true` with stable backend error codes (e.g. `UNKNOWN_SOURCE`, `NOT_FOUND`, `CONFLICT`, `INSUFFICIENT_SCOPE`, `QUOTA_EXCEEDED`, `UPSTREAM_UNAVAILABLE`, `DAILY_QUOTA_EXCEEDED` with `Retry-After` and `resetsAt`).
 
 ### Contract v1 Invariants
 
@@ -174,7 +203,7 @@ WHATSHOT_MCP_BACKEND_CAPABILITIES_TTL_SECONDS
 - Public JSON fields use `camelCase`, reject undeclared fields, and require timezone-aware timestamps.
 - Success envelopes use `{ "data": ..., "meta": ... }`; failures use `ErrorEnvelope`.
 - `boardKey` uses the canonical algorithm shared across local Core and Cloud backends.
-- Capability snapshot is validated and frozen at startup; user scopes (`data:read`, `live:fetch`) are enforced per call by the backend and never alter `tools/list`.
+- Capability snapshot is validated and frozen at startup (negotiated via `X-Whatshot-Capabilities-Version: 1.1` for Cloud extensions); user scopes (`data:read`, `live:fetch`, `subscriptions:read`, `subscriptions:write`) are enforced per call by the backend and never alter `tools/list`.
 
 </details>
 

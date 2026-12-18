@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "entityId": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Entityid",
+      "type": "string"
+    },
+    "entityType": {
+      "enum": [
+        "event",
+        "milestone"
+      ],
+      "title": "Entitytype",
+      "type": "string"
+    }
+  },
+  "required": [
+    "entityType",
+    "entityId"
+  ],
+  "title": "EntityFollowRequest",
+  "type": "object"
+}

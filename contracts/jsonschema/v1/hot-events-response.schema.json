@@ -1,0 +1,321 @@
+{
+  "$defs": {
+    "HotEventContributor": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rank"
+        },
+        "site": {
+          "title": "Site",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "site",
+        "name"
+      ],
+      "title": "HotEventContributor",
+      "type": "object"
+    },
+    "HotEventSummaryItem": {
+      "additionalProperties": false,
+      "properties": {
+        "bestRank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bestrank"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "claims": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "contributors": {
+          "items": {
+            "$ref": "#/$defs/HotEventContributor"
+          },
+          "title": "Contributors",
+          "type": "array"
+        },
+        "durationMinutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Durationminutes"
+        },
+        "eventId": {
+          "title": "Eventid",
+          "type": "string"
+        },
+        "firstSeenAt": {
+          "format": "date-time",
+          "title": "Firstseenat",
+          "type": "string"
+        },
+        "isAi": {
+          "title": "Isai",
+          "type": "boolean"
+        },
+        "memberCount": {
+          "title": "Membercount",
+          "type": "integer"
+        },
+        "newsCount": {
+          "title": "Newscount",
+          "type": "integer"
+        },
+        "newsOutlets": {
+          "title": "Newsoutlets",
+          "type": "integer"
+        },
+        "rank": {
+          "title": "Rank",
+          "type": "integer"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "sourceCount": {
+          "title": "Sourcecount",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rank",
+        "eventId",
+        "title",
+        "isAi",
+        "score",
+        "sourceCount",
+        "newsOutlets",
+        "memberCount",
+        "newsCount",
+        "firstSeenAt"
+      ],
+      "title": "HotEventSummaryItem",
+      "type": "object"
+    },
+    "HotEventsBoardData": {
+      "additionalProperties": false,
+      "properties": {
+        "board": {
+          "enum": [
+            "general",
+            "ai-tech"
+          ],
+          "title": "Board",
+          "type": "string"
+        },
+        "cutoffAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cutoffat"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/HotEventSummaryItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "mode": {
+          "enum": [
+            "current",
+            "history"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "runId": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runid"
+        },
+        "totalCount": {
+          "title": "Totalcount",
+          "type": "integer"
+        },
+        "updateTime": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updatetime"
+        }
+      },
+      "required": [
+        "board",
+        "mode",
+        "totalCount",
+        "items"
+      ],
+      "title": "HotEventsBoardData",
+      "type": "object"
+    },
+    "ResponseMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "const": "1",
+          "default": "1",
+          "title": "Contractversion",
+          "type": "string"
+        },
+        "generatedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generatedat"
+        },
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Requestid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "title": "ResponseMeta",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/HotEventsBoardData"
+    },
+    "meta": {
+      "$ref": "#/$defs/ResponseMeta"
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "title": "SuccessEnvelope[HotEventsBoardData]",
+  "type": "object"
+}

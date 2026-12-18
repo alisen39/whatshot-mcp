@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "excludeTerms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Excludeterms",
+      "type": "array"
+    },
+    "importanceThreshold": {
+      "default": "important",
+      "enum": [
+        "major",
+        "important",
+        "digest"
+      ],
+      "title": "Importancethreshold",
+      "type": "string"
+    },
+    "includeTerms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Includeterms",
+      "type": "array"
+    },
+    "kind": {
+      "default": "keyword",
+      "enum": [
+        "preset",
+        "keyword"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "presetKey": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Presetkey"
+    }
+  },
+  "title": "SubscriptionPreviewRequest",
+  "type": "object"
+}

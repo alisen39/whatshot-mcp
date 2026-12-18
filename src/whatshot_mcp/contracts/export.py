@@ -11,6 +11,10 @@ from typing import Any
 from pydantic import BaseModel
 
 from whatshot_mcp.contracts.v1 import (
+    AiMilestoneDetailData,
+    AiMilestoneDetailQuery,
+    AiTimelinePageData,
+    AiTimelineQuery,
     BackendCapabilities,
     BatchCurrentData,
     BatchCurrentRequest,
@@ -20,12 +24,18 @@ from whatshot_mcp.contracts.v1 import (
     CoverageQuery,
     CurrentData,
     CurrentRequest,
+    EntityFollowRequest,
+    EntityUnfollowData,
     ErrorEnvelope,
     HistoryPageData,
     HistoryQuery,
     HistorySearchQuery,
     HotEventAnalysisData,
     HotEventAnalysisQuery,
+    HotEventDetailData,
+    HotEventDetailQuery,
+    HotEventsBoardData,
+    HotEventsQuery,
     NavigationData,
     NavigationQuery,
     NewsflashCoverageAnalysisData,
@@ -33,6 +43,15 @@ from whatshot_mcp.contracts.v1 import (
     SourceDetail,
     SourceListData,
     SourceListQuery,
+    SubscriptionCreateRequest,
+    SubscriptionDeleteData,
+    SubscriptionInboxData,
+    SubscriptionInboxQuery,
+    SubscriptionPreviewData,
+    SubscriptionPreviewRequest,
+    SubscriptionRuleItem,
+    SubscriptionsOverviewData,
+    SubscriptionUpdateRequest,
     SuccessEnvelope,
     TrendData,
     TrendQuery,
@@ -41,28 +60,47 @@ from whatshot_mcp.contracts.v1 import (
 CONTRACT_VERSION = "1"
 
 SCHEMA_MODELS: dict[str, type[BaseModel]] = {
+    "ai-milestone-detail-query": AiMilestoneDetailQuery,
+    "ai-milestone-detail-response": SuccessEnvelope[AiMilestoneDetailData],
+    "ai-timeline-query": AiTimelineQuery,
+    "ai-timeline-response": SuccessEnvelope[AiTimelinePageData],
     "analysis-hot-event-query": HotEventAnalysisQuery,
     "analysis-hot-event-result": HotEventAnalysisData,
     "analysis-newsflash-coverage-query": NewsflashCoverageAnalysisQuery,
     "analysis-newsflash-coverage-result": NewsflashCoverageAnalysisData,
     "batch-current-request": BatchCurrentRequest,
     "batch-current-response": SuccessEnvelope[BatchCurrentData],
+    "capabilities-response": SuccessEnvelope[BackendCapabilities],
     "category-current-request": CategoryCurrentRequest,
     "category-current-response": SuccessEnvelope[CategoryCurrentData],
-    "capabilities-response": SuccessEnvelope[BackendCapabilities],
     "coverage-query": CoverageQuery,
     "coverage-response": SuccessEnvelope[Coverage],
     "current-request": CurrentRequest,
     "current-response": SuccessEnvelope[CurrentData],
+    "entity-follow-request": EntityFollowRequest,
+    "entity-unfollow-response": SuccessEnvelope[EntityUnfollowData],
     "error-response": ErrorEnvelope,
     "history-query": HistoryQuery,
     "history-response": SuccessEnvelope[HistoryPageData],
     "history-search-query": HistorySearchQuery,
+    "hot-event-detail-query": HotEventDetailQuery,
+    "hot-event-detail-response": SuccessEnvelope[HotEventDetailData],
+    "hot-events-query": HotEventsQuery,
+    "hot-events-response": SuccessEnvelope[HotEventsBoardData],
     "navigation-query": NavigationQuery,
     "navigation-response": SuccessEnvelope[NavigationData],
     "source-detail-response": SuccessEnvelope[SourceDetail],
     "source-list-query": SourceListQuery,
     "source-list-response": SuccessEnvelope[SourceListData],
+    "subscription-create-request": SubscriptionCreateRequest,
+    "subscription-delete-response": SuccessEnvelope[SubscriptionDeleteData],
+    "subscription-inbox-query": SubscriptionInboxQuery,
+    "subscription-inbox-response": SuccessEnvelope[SubscriptionInboxData],
+    "subscription-preview-request": SubscriptionPreviewRequest,
+    "subscription-preview-response": SuccessEnvelope[SubscriptionPreviewData],
+    "subscription-rule-response": SuccessEnvelope[SubscriptionRuleItem],
+    "subscription-update-request": SubscriptionUpdateRequest,
+    "subscriptions-overview-response": SuccessEnvelope[SubscriptionsOverviewData],
     "trend-query": TrendQuery,
     "trend-response": SuccessEnvelope[TrendData],
 }
@@ -102,6 +140,26 @@ def _error_responses() -> dict[str, Any]:
         "429": response,
         "500": response,
         "503": response,
+    }
+
+
+def _path_parameter(name: str, schema: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "name": name,
+        "in": "path",
+        "required": True,
+        "schema": schema,
+    }
+
+
+def _json_request_body(schema_name: str) -> dict[str, Any]:
+    return {
+        "required": True,
+        "content": {
+            "application/json": {
+                "schema": _schema_ref(schema_name),
+            }
+        },
     }
 
 
@@ -164,6 +222,14 @@ def build_openapi() -> dict[str, Any]:
             "/capabilities": {
                 "get": {
                     "operationId": "getCapabilities",
+                    "parameters": [
+                        {
+                            "name": "X-Whatshot-Capabilities-Version",
+                            "in": "header",
+                            "required": False,
+                            "schema": {"type": "string", "enum": ["1.1"]},
+                        }
+                    ],
                     "responses": {"200": _response("capabilities-response"), **errors},
                     "security": [],
                 }
@@ -335,6 +401,250 @@ def build_openapi() -> dict[str, Any]:
                     ],
                     "responses": {"200": _response("coverage-response"), **errors},
                     "x-whatshot-required-scopes": ["data:read"],
+                }
+            },
+            "/hot-events": {
+                "get": {
+                    "operationId": "getHotEvents",
+                    "parameters": [
+                        _query_parameter(
+                            "board",
+                            {
+                                "type": "string",
+                                "enum": ["general", "ai-tech"],
+                                "default": "general",
+                            },
+                        ),
+                        _query_parameter("day", {"type": "string", "format": "date"}),
+                        _query_parameter(
+                            "limit",
+                            {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 60,
+                                "default": 20,
+                            },
+                        ),
+                    ],
+                    "responses": {"200": _response("hot-events-response"), **errors},
+                    "x-whatshot-required-scopes": ["data:read"],
+                }
+            },
+            "/hot-events/{eventId}": {
+                "get": {
+                    "operationId": "getEventDetail",
+                    "parameters": [
+                        _path_parameter(
+                            "eventId",
+                            {"type": "string", "minLength": 1, "maxLength": 120},
+                        ),
+                        _query_parameter(
+                            "includeSeries", {"type": "boolean", "default": False}
+                        ),
+                        _query_parameter(
+                            "seriesHours",
+                            {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 168,
+                                "default": 24,
+                            },
+                        ),
+                    ],
+                    "responses": {
+                        "200": _response("hot-event-detail-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["data:read"],
+                }
+            },
+            "/milestones": {
+                "get": {
+                    "operationId": "listAiTimeline",
+                    "parameters": [
+                        _query_parameter("label", {"type": "string"}),
+                        _query_parameter(
+                            "source",
+                            {"type": "string", "enum": ["official", "media"]},
+                        ),
+                        _query_parameter("org", {"type": "string"}),
+                        _query_parameter(
+                            "region",
+                            {
+                                "type": "string",
+                                "enum": ["cn", "intl", "mixed", "unknown"],
+                            },
+                        ),
+                        _query_parameter(
+                            "importance",
+                            {
+                                "type": "string",
+                                "enum": ["major", "all"],
+                                "default": "major",
+                            },
+                        ),
+                        _query_parameter(
+                            "year",
+                            {"type": "integer", "minimum": 2010, "maximum": 2100},
+                        ),
+                        _query_parameter("openWeights", {"type": "boolean"}),
+                        _query_parameter("cursor", {"type": "string"}),
+                        _query_parameter(
+                            "limit",
+                            {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "default": 30,
+                            },
+                        ),
+                    ],
+                    "responses": {"200": _response("ai-timeline-response"), **errors},
+                    "x-whatshot-required-scopes": ["data:read"],
+                }
+            },
+            "/milestones/{milestoneId}": {
+                "get": {
+                    "operationId": "getAiMilestoneDetail",
+                    "parameters": [
+                        _path_parameter(
+                            "milestoneId",
+                            {"type": "string", "minLength": 1, "maxLength": 120},
+                        )
+                    ],
+                    "responses": {
+                        "200": _response("ai-milestone-detail-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["data:read"],
+                }
+            },
+            "/me/subscriptions": {
+                "get": {
+                    "operationId": "listSubscriptions",
+                    "responses": {
+                        "200": _response("subscriptions-overview-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:read"],
+                },
+                "post": {
+                    "operationId": "createSubscription",
+                    "requestBody": _json_request_body("subscription-create-request"),
+                    "responses": {
+                        "200": _response("subscription-rule-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:write"],
+                },
+            },
+            "/me/subscriptions/inbox": {
+                "get": {
+                    "operationId": "getSubscriptionInbox",
+                    "parameters": [
+                        _query_parameter("afterId", {"type": "integer", "minimum": 0}),
+                        _query_parameter(
+                            "since", {"type": "string", "format": "date-time"}
+                        ),
+                        _query_parameter(
+                            "until", {"type": "string", "format": "date-time"}
+                        ),
+                        _query_parameter(
+                            "importance",
+                            {
+                                "type": "string",
+                                "enum": ["major", "important", "digest"],
+                            },
+                        ),
+                        _query_parameter(
+                            "subscriptionId", {"type": "integer", "minimum": 1}
+                        ),
+                        _query_parameter(
+                            "limit",
+                            {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 50,
+                                "default": 20,
+                            },
+                        ),
+                    ],
+                    "responses": {
+                        "200": _response("subscription-inbox-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:read"],
+                }
+            },
+            "/me/subscriptions/preview": {
+                "post": {
+                    "operationId": "previewSubscription",
+                    "requestBody": _json_request_body("subscription-preview-request"),
+                    "responses": {
+                        "200": _response("subscription-preview-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:read"],
+                }
+            },
+            "/me/subscriptions/{subscriptionId}": {
+                "patch": {
+                    "operationId": "updateSubscription",
+                    "parameters": [
+                        _path_parameter(
+                            "subscriptionId", {"type": "integer", "minimum": 1}
+                        )
+                    ],
+                    "requestBody": _json_request_body("subscription-update-request"),
+                    "responses": {
+                        "200": _response("subscription-rule-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:write"],
+                },
+                "delete": {
+                    "operationId": "deleteSubscription",
+                    "parameters": [
+                        _path_parameter(
+                            "subscriptionId", {"type": "integer", "minimum": 1}
+                        )
+                    ],
+                    "responses": {
+                        "200": _response("subscription-delete-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:write"],
+                },
+            },
+            "/me/subscriptions/follows": {
+                "post": {
+                    "operationId": "followEntity",
+                    "requestBody": _json_request_body("entity-follow-request"),
+                    "responses": {
+                        "200": _response("subscription-rule-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:write"],
+                }
+            },
+            "/me/subscriptions/follows/{entityType}/{entityId}": {
+                "delete": {
+                    "operationId": "unfollowEntity",
+                    "parameters": [
+                        _path_parameter(
+                            "entityType",
+                            {"type": "string", "enum": ["event", "milestone"]},
+                        ),
+                        _path_parameter(
+                            "entityId",
+                            {"type": "string", "minLength": 1, "maxLength": 120},
+                        ),
+                    ],
+                    "responses": {
+                        "200": _response("entity-unfollow-response"),
+                        **errors,
+                    },
+                    "x-whatshot-required-scopes": ["subscriptions:write"],
                 }
             },
         },

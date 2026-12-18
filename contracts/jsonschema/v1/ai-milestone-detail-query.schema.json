@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "milestoneId": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Milestoneid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "milestoneId"
+  ],
+  "title": "AiMilestoneDetailQuery",
+  "type": "object"
+}

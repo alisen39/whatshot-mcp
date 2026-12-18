@@ -37,18 +37,32 @@ def test_openapi_models_backend_auth_as_a_deployment_policy() -> None:
     assert openapi["paths"]["/capabilities"]["get"]["security"] == []
 
     data_operations = {
-        ("/sources", "get"),
-        ("/sources/{site}", "get"),
-        ("/current", "post"),
-        ("/current/batch", "post"),
-        ("/navigation", "get"),
-        ("/category/current", "post"),
-        ("/history", "get"),
-        ("/history/search", "get"),
-        ("/history/trends", "get"),
-        ("/coverage", "get"),
+        ("/sources", "get"): ["data:read"],
+        ("/sources/{site}", "get"): ["data:read"],
+        ("/current", "post"): ["data:read"],
+        ("/current/batch", "post"): ["data:read"],
+        ("/navigation", "get"): ["data:read"],
+        ("/category/current", "post"): ["data:read"],
+        ("/history", "get"): ["data:read"],
+        ("/history/search", "get"): ["data:read"],
+        ("/history/trends", "get"): ["data:read"],
+        ("/coverage", "get"): ["data:read"],
+        ("/hot-events", "get"): ["data:read"],
+        ("/hot-events/{eventId}", "get"): ["data:read"],
+        ("/milestones", "get"): ["data:read"],
+        ("/milestones/{milestoneId}", "get"): ["data:read"],
+        ("/me/subscriptions", "get"): ["subscriptions:read"],
+        ("/me/subscriptions", "post"): ["subscriptions:write"],
+        ("/me/subscriptions/inbox", "get"): ["subscriptions:read"],
+        ("/me/subscriptions/preview", "post"): ["subscriptions:read"],
+        ("/me/subscriptions/{subscriptionId}", "patch"): ["subscriptions:write"],
+        ("/me/subscriptions/{subscriptionId}", "delete"): ["subscriptions:write"],
+        ("/me/subscriptions/follows", "post"): ["subscriptions:write"],
+        ("/me/subscriptions/follows/{entityType}/{entityId}", "delete"): [
+            "subscriptions:write"
+        ],
     }
-    for path, method in data_operations:
+    for (path, method), scopes in data_operations.items():
         operation = openapi["paths"][path][method]
-        assert operation["x-whatshot-required-scopes"] == ["data:read"]
+        assert operation["x-whatshot-required-scopes"] == scopes
         assert "security" not in operation

@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "eventId": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Eventid",
+      "type": "string"
+    },
+    "includeSeries": {
+      "default": false,
+      "title": "Includeseries",
+      "type": "boolean"
+    },
+    "seriesHours": {
+      "default": 24,
+      "maximum": 168,
+      "minimum": 1,
+      "title": "Serieshours",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "eventId"
+  ],
+  "title": "HotEventDetailQuery",
+  "type": "object"
+}

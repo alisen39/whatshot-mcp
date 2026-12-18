@@ -32,6 +32,9 @@ class CapabilityFeatures(ContractModel):
     coverage: bool = False
     navigation: bool = False
     semantic_search: bool = False
+    hot_events: bool = False
+    ai_timeline: bool = False
+    subscriptions: bool = False
     kinds: set[ItemKind] = Field(default_factory=set)
 
     @field_serializer("kinds")

@@ -1,0 +1,78 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "channelIds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Channelids",
+      "type": "array"
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "excludeTerms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Excludeterms",
+      "type": "array"
+    },
+    "importanceThreshold": {
+      "default": "important",
+      "enum": [
+        "major",
+        "important",
+        "digest"
+      ],
+      "title": "Importancethreshold",
+      "type": "string"
+    },
+    "includeTerms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Includeterms",
+      "type": "array"
+    },
+    "kind": {
+      "enum": [
+        "preset",
+        "keyword"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Name"
+    },
+    "presetKey": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Presetkey"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "SubscriptionCreateRequest",
+  "type": "object"
+}

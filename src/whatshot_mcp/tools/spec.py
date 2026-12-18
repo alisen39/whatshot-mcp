@@ -25,6 +25,8 @@ class ToolSpec:
     input_model: type[BaseModel]
     output_model: type[BaseModel]
     read_only: bool = True
+    destructive: bool = False
+    idempotent: bool = True
     required_scopes: frozenset[str] = field(default_factory=frozenset)
     description: str = ""
 
