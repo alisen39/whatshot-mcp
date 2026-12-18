@@ -730,9 +730,7 @@ def test_v05_hot_events_timeline_and_subscription_endpoints() -> None:
                 ),
             )
         if path.endswith("/milestones"):
-            return httpx.Response(
-                200, json=_success({"items": [], "nextCursor": None})
-            )
+            return httpx.Response(200, json=_success({"items": [], "nextCursor": None}))
         if "/milestones/" in path:
             return httpx.Response(
                 200,
@@ -810,9 +808,7 @@ def test_v05_hot_events_timeline_and_subscription_endpoints() -> None:
         if path.endswith("/me/subscriptions") and request.method == "POST":
             return httpx.Response(200, json=_success(sample_rule))
         if path.endswith("/me/subscriptions/7") and request.method == "PATCH":
-            return httpx.Response(
-                200, json=_success({**sample_rule, "enabled": False})
-            )
+            return httpx.Response(200, json=_success({**sample_rule, "enabled": False}))
         if path.endswith("/me/subscriptions/7") and request.method == "DELETE":
             return httpx.Response(
                 200, json=_success({"deleted": True, "subscriptionId": 7})
@@ -908,7 +904,10 @@ def test_v05_hot_events_timeline_and_subscription_endpoints() -> None:
 
     asyncio.run(scenario())
 
-    by_tool = {tool: (method, raw_path, params, body) for method, raw_path, params, body, tool in seen}
+    by_tool = {
+        tool: (method, raw_path, params, body)
+        for method, raw_path, params, body, tool in seen
+    }
     assert by_tool["whatshot_get_hot_events"][:3] == (
         "GET",
         "/api/v1/hot-events?board=ai-tech&day=2026-12-18&limit=10",

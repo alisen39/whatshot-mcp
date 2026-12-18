@@ -693,9 +693,7 @@ class ExtendedCloudStubBackend(NavigationStubBackend):
         self.calls.append(("update_subscription", (subscription_id, request)))
         return self._rule(id=subscription_id, enabled=bool(request.enabled))
 
-    async def delete_subscription(
-        self, subscription_id: int
-    ) -> SubscriptionDeleteData:
+    async def delete_subscription(self, subscription_id: int) -> SubscriptionDeleteData:
         self._maybe_fail()
         self.calls.append(("delete_subscription", subscription_id))
         return SubscriptionDeleteData(deleted=True, subscription_id=subscription_id)

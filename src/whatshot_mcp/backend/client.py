@@ -261,9 +261,7 @@ class BackendClient:
             params=query.model_dump(mode="json", exclude_none=True),
         )
 
-    async def get_event_detail(
-        self, query: HotEventDetailQuery
-    ) -> HotEventDetailData:
+    async def get_event_detail(self, query: HotEventDetailQuery) -> HotEventDetailData:
         await self.require_capability("hotEvents")
         return await self._request(
             "GET",
@@ -285,9 +283,7 @@ class BackendClient:
             params=query.model_dump(mode="json", exclude_none=True),
         )
 
-    async def get_ai_milestone_detail(
-        self, milestone_id: str
-    ) -> AiMilestoneDetailData:
+    async def get_ai_milestone_detail(self, milestone_id: str) -> AiMilestoneDetailData:
         await self.require_capability("aiTimeline")
         return await self._request(
             "GET",
@@ -353,9 +349,7 @@ class BackendClient:
             json_body=request.model_dump(mode="json", exclude_none=True),
         )
 
-    async def delete_subscription(
-        self, subscription_id: int
-    ) -> SubscriptionDeleteData:
+    async def delete_subscription(self, subscription_id: int) -> SubscriptionDeleteData:
         await self.require_capability("subscriptions")
         return await self._request(
             "DELETE",
@@ -364,9 +358,7 @@ class BackendClient:
             tool_name="whatshot_delete_subscription",
         )
 
-    async def follow_entity(
-        self, request: EntityFollowRequest
-    ) -> SubscriptionRuleItem:
+    async def follow_entity(self, request: EntityFollowRequest) -> SubscriptionRuleItem:
         await self.require_capability("subscriptions")
         return await self._request(
             "POST",
@@ -376,9 +368,7 @@ class BackendClient:
             json_body=request.model_dump(mode="json"),
         )
 
-    async def unfollow_entity(
-        self, request: EntityFollowRequest
-    ) -> EntityUnfollowData:
+    async def unfollow_entity(self, request: EntityFollowRequest) -> EntityUnfollowData:
         await self.require_capability("subscriptions")
         return await self._request(
             "DELETE",

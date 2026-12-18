@@ -417,8 +417,13 @@ def test_subscription_contract_models_and_7d_aliases() -> None:
         "entityType": "event",
         "entityId": "evt_1",
     }
-    assert SubscriptionCreateRequest(kind="keyword", include_terms=["AI"]).enabled is True
-    assert EntityFollowRequest(entity_type="milestone", entity_id="ms_1").entity_id == "ms_1"
+    assert (
+        SubscriptionCreateRequest(kind="keyword", include_terms=["AI"]).enabled is True
+    )
+    assert (
+        EntityFollowRequest(entity_type="milestone", entity_id="ms_1").entity_id
+        == "ms_1"
+    )
 
     with pytest.raises(ValidationError):
         SubscriptionInboxQuery(limit=51)
